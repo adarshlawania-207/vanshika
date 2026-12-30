@@ -7,6 +7,12 @@
 
   const $ = (id) => document.getElementById(id);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const isPhone = () => window.innerWidth <= 760;
+  function buzz(ms) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(ms);
+    } catch (e) { /* no haptics on this device */ }
+  }
   const reduceMotion = (() => {
     try {
       return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -69,7 +75,7 @@
     const layer = $('hearts');
     if (!layer) return;
     const emojis = ['❤️', '💖', '💗', '💕', '💓', '💞', '💋', '✨'];
-    const count = reduceMotion ? 0 : 18;
+    const count = reduceMotion || isPhone() ? 0 : 18;
     for (let i = 0; i < count; i++) {
       const h = document.createElement('span');
       h.className = 'heart-float';
@@ -85,7 +91,7 @@
   /* ---------------- flying hearts ---------------- */
   function popHearts(x, y, count) {
     if (reduceMotion) return;
-    const n = count || 6;
+    const n = Math.max(3, Math.round((count || 6) * (isPhone() ? 0.65 : 1)));
     for (let i = 0; i < n; i++) {
       const el = document.createElement('span');
       el.className = 'pop-heart';
@@ -157,6 +163,7 @@
       popHearts(r.left + r.width / 2, r.top + r.height * 0.32, 7);
     }
     sound.kiss();
+    buzz(12);
   }
 
   if (aduu) {
@@ -248,6 +255,7 @@
     },
     flourish() {
       sound.kiss();
+      buzz(8);
       if (this.card && !reduceMotion) {
         const r = this.card.getBoundingClientRect();
         popHearts(r.left + r.width / 2, r.top + r.height * 0.75, 4);
@@ -258,31 +266,70 @@
   if (deck.card) {
     deck.render(false);
 
-    // tap or swipe the card
+    // tap, swipe or drag the card
     let startX = 0;
     let startY = 0;
     let down = false;
+    let moved = false;
+
+    const settleCard = () => {
+      const c = deck.card;
+      if (!c) return;
+      c.classList.remove('dragging');
+      c.classList.add('settling');
+      c.style.transform = '';
+      c.style.opacity = '';
+      setTimeout(() => {
+        c.classList.remove('settling');
+        c.style.transform = '';
+        c.style.opacity = '';
+      }, 280);
+    };
 
     deck.card.addEventListener('pointerdown', (e) => {
       down = true;
+      moved = false;
       startX = e.clientX;
       startY = e.clientY;
+      deck.card.classList.add('dragging');
+      if (deck.card.setPointerCapture) {
+        try { deck.card.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      }
     });
 
-    deck.card.addEventListener('pointerup', (e) => {
+    deck.card.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!moved) {
+        if (Math.abs(dx) < 8) return;
+        if (Math.abs(dy) > Math.abs(dx)) return; // she is scrolling, not swiping
+        moved = true;
+      }
+      const shift = Math.max(-140, Math.min(140, dx)) * 0.55;
+      deck.card.style.transform = 'translateX(' + shift.toFixed(1) + 'px) rotate(' + (shift * 0.045).toFixed(2) + 'deg)';
+      deck.card.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 420));
+    });
+
+    const finishDrag = (e) => {
       if (!down) return;
       down = false;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
+      settleCard();
       if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
         if (dx < 0) deck.next();
         else deck.prev();
       } else if (Math.abs(dx) < 14 && Math.abs(dy) < 14) {
         deck.next();
       }
-    });
+    };
 
-    deck.card.addEventListener('pointercancel', () => { down = false; });
+    deck.card.addEventListener('pointerup', finishDrag);
+    deck.card.addEventListener('pointercancel', () => {
+      down = false;
+      settleCard();
+    });
 
     deck.card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
@@ -366,6 +413,7 @@
         sound.unlock();
         const open = card.classList.toggle('flipped');
         sound.flip();
+        buzz(10);
         if (open) {
           const r = card.getBoundingClientRect();
           popHearts(r.left + r.width / 2, r.top + r.height / 2, 5);
@@ -408,7 +456,8 @@
       count += 1;
       try { localStorage.setItem('aduu.kisses', String(count)); } catch (err) {}
       paint();
-      heartRain(reduceMotion ? 0 : 16);
+      heartRain(reduceMotion ? 0 : isPhone() ? 12 : 16);
+      buzz(18);
       popHearts(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, 8);
       sound.kiss();
       if (lineEl && KISS_MESSAGES.length) {
@@ -423,6 +472,39 @@
       }
       btn.textContent = 'Again 💋';
     });
+  }
+
+  /* ---------------- bottom tab bar (mobile) ---------------- */
+  function initTabbar() {
+    const bar = document.querySelector('.tabbar');
+    if (!bar) return;
+    const links = Array.from(bar.querySelectorAll('a[data-tab]'));
+    const sections = links
+      .map((a) => document.getElementById(a.getAttribute('data-tab')))
+      .filter(Boolean);
+    if (!links.length || !sections.length) return;
+
+    links.forEach((a) => {
+      a.addEventListener('click', () => {
+        links.forEach((b) => b.classList.toggle('active', b === a));
+        buzz(6);
+      });
+    });
+
+    if (!('IntersectionObserver' in window)) {
+      links[0].classList.add('active');
+      return;
+    }
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.id;
+        links.forEach((a) => a.classList.toggle('active', a.getAttribute('data-tab') === id));
+      });
+    }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });
+
+    sections.forEach((section) => io.observe(section));
   }
 
   /* ---------------- mute ---------------- */
@@ -463,6 +545,7 @@
     renderQuestions();
     initKisses();
     initMute();
+    initTabbar();
     paintNames();
 
     window.addEventListener('pointerdown', () => sound.unlock(), { once: true });

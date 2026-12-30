@@ -1,0 +1,16 @@
+{
+  "name": "Aduu & Vanshika 💌",
+  "short_name": "Aduu 💌",
+  "description": "Pickup lines, curious questions and a boy called Aduu — made for Vanshika.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2b0a1e",
+  "theme_color": "#2b0a1e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
