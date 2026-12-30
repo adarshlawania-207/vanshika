@@ -30,7 +30,9 @@ body {
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overscroll-behavior-y: contain;
   -webkit-tap-highlight-color: transparent;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 main {
@@ -540,7 +542,6 @@ h1 .beat {
 }
 
 .q-card {
-  height: 216px;
   perspective: 1200px;
   cursor: pointer;
   opacity: 0;
@@ -551,9 +552,8 @@ h1 .beat {
 .q-card.in { opacity: 1; transform: none; }
 
 .q-inner {
-  position: relative;
+  display: grid;
   width: 100%;
-  height: 100%;
   transform-style: preserve-3d;
   transition: transform 0.75s cubic-bezier(0.4, 0.1, 0.2, 1);
 }
@@ -561,8 +561,8 @@ h1 .beat {
 .q-card.flipped .q-inner { transform: rotateY(180deg); }
 
 .q-face {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  min-height: 208px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -715,14 +715,107 @@ h1 .beat {
 .footer-small { font-size: 12px; opacity: 0.7; margin-top: 4px; }
 
 /* ---------------- responsive ---------------- */
-@media (max-width: 560px) {
-  main { padding: 0 16px 48px; }
-  .q-card { height: 232px; }
-  .q-face { padding: 20px; }
-  .card { min-height: 190px; }
+/* ---------------- mobile: thumb-friendly, app-like ---------------- */
+.tabbar { display: none; }
+
+@media (max-width: 760px) {
+  main { padding: 0 16px calc(94px + var(--safe-bottom)); }
+
+  /* hero owns the first screen */
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: max(18px, env(safe-area-inset-top)) 0 10px;
+  }
+  .jump { display: none; }
+  h1 { font-size: clamp(34px, 11vw, 48px); }
+  .lede { font-size: 14.5px; line-height: 1.72; }
+  .eyebrow { font-size: 10.5px; letter-spacing: 2.2px; padding: 6px 13px; }
+  .section { padding-top: 64px; }
+
+  /* comfier taps */
+  .btn.primary { padding: 16px 24px; font-size: 15.5px; }
+  .btn.ghost { width: 54px; height: 54px; font-size: 19px; }
+  .deck-controls { gap: 8px; }
   .deck-controls .btn.primary { flex: 1; }
-  .best-grid, .q-grid { grid-template-columns: 1fr; }
+  .card { min-height: 200px; padding: 26px 22px; }
+  .card.has-ribbon .quote { margin-top: 20px; }
+  .quote { font-size: clamp(20px, 5.6vw, 25px); }
+  .best-grid, .q-grid { grid-template-columns: 1fr; gap: 12px; }
+  .q-face { padding: 22px; min-height: 196px; }
+  .kiss-btn { width: 100%; max-width: 320px; }
+
+  /* cheaper for phone GPUs: drop the heavy blurs */
+  .card, .kiss-box, .best-card, .mute, .q-front, .q-back {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .card { background: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.055)); }
+  .heart-float { display: none; }
+
+  /* bottom tab bar, in thumb reach */
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 18;
+    display: flex;
+    gap: 4px;
+    padding: 8px 10px calc(8px + var(--safe-bottom));
+    background: rgba(34, 8, 24, 0.86);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .tabbar a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 6px 4px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: rgba(226, 185, 203, 0.8);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .tabbar .ti { font-size: 19px; line-height: 1; }
+  .tabbar a.active { color: #fff; background: rgba(255, 255, 255, 0.11); }
+  .tabbar a:active { background: rgba(255, 255, 255, 0.18); }
+
+  .mute { top: max(12px, env(safe-area-inset-top)); width: 44px; height: 44px; }
 }
+
+/* narrow phones (iPhone SE / small Androids) */
+@media (max-width: 380px) {
+  main { padding-left: 14px; padding-right: 14px; }
+  .lede { font-size: 13.5px; }
+  .section-sub { font-size: 13px; }
+  .quote { font-size: 19px; }
+  .q-face { padding: 18px; }
+  .q-front .q-text { font-size: 15px; }
+  .best-card { padding: 22px 20px 18px; }
+  .best-text { font-size: 16px; }
+  .tabbar .tl { font-size: 9.5px; }
+}
+
+/* short screens: don't push the good stuff below the fold */
+@media (max-width: 760px) and (max-height: 700px) {
+  .hero { min-height: auto; padding-top: 24px; }
+  .aduu { width: clamp(150px, 38vw, 200px); }
+}
+
+/* while she drags a line card */
+.card.dragging { transition: none; will-change: transform; }
+.card.settling { transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.26s ease; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
