@@ -1,47 +1,56 @@
-# 💋 For Vanshika ❤️
+# 💌 Aduu & Vanshika
 
-A tiny, heart-shaped game made with love for **Vanshika** — the girl who makes every ordinary day feel like a celebration.
+A little corner of the internet built for **Vanshika** — by **Aduu**. 💕
 
-> *"Every kiss falling in this game is one I'm sending to you."* 💌
+No scores, no timers, no boss fights. Just curious questions, 40 flirty lines, six of his
+favourites picked out in gold, and a boy waving at her very badly.
 
-Open **`index.html`** (or the live link) and start catching. 💕
+> *"Koi game nahi, koi score nahi. Bas tum aur main."*
+
+Open **`index.html`** (or the live link) and start scrolling. 💋
 
 ---
 
-## 🎮 How to play
+## ✨ What's on the page
 
-| Rule | Details |
+| Section | What happens |
 | --- | --- |
-| 💋 Catch **kisses** | +1 point |
-| ❤️ Catch **hearts** | +2 points |
-| 💔 Avoid **broken hearts** | Costs a life |
-| 🥺 Don't drop kisses | Costs a life |
-| 🏆 Win | Reach **25 points** to unlock the love letter |
+| 💌 **Hero** | Aduu waves, blinks, and says something flirty every time she taps him — with hearts flying up |
+| ⭐ **Best of Aduu** | The **6 hand-picked best lines**, in gold cards, numbered 01–06 |
+| 💘 **Pickup lines** | A deck of **40 lines**, one at a time: tap, swipe, ← → keys, or 🔀 to shuffle. Best ones carry a gold "Aduu's best" ribbon |
+| 🤔 **Curious questions** | **10 questions** on cards — tap to flip the card and read Aduu's honest answer on the back |
+| 💋 **Send me a kiss** | Every tap rains hearts and counts up. Her kiss count is saved, so it keeps growing every visit |
 
-You get **3 lives**, a **combo multiplier** for catching 5 in a row, and the game speeds up every 12 seconds — because my love for you never slows down 😉
+Everything is responsive (built for her phone first), with kiss-pop sound effects made in
+the browser — no audio files — and a mute button that remembers her choice.
 
-**Controls:** mouse, finger (mobile), or ← → arrow keys.
+## ✏️ Changing the words
 
-## ✨ What's inside
+Everything she reads lives in **`content.js`** — no other file needs touching:
 
-- Dreamy pink-purple glassmorphism UI
-- Floating hearts drifting in the background
-- Little kiss-pop sound effects (Web Audio, no audio files needed)
-- Sparkle bursts + "💋 +1" popups on every catch
-- A **personal love letter** waiting on the win screen 💌
-- Heart confetti rain when she wins 🎉
-- Fully responsive — made for her phone first
+```js
+w.ADUU_SAYS     // what he says when tapped
+w.PICKUP_LINES  // the deck — add `top: true` to any line to put it in "Best of Aduu"
+w.QUESTIONS     // { q: "question", a: "Aduu's answer" }
+w.KISS_MESSAGES // the line under the kiss button
+w.HER_NAME / w.MY_NAME  // "Vanshika" and "Aduu" — used across the page
+```
+
+The **gold "Best of Aduu" section is driven by `top: true`** — mark as many lines as you
+like with it (keep it to six for the neat grid) and they'll appear at the top *and* get the
+⭐ ribbon in the deck.
+
+Make the questions true for the two of you — that's the part she'll actually screenshot.
 
 ## 🚀 Run it
 
-It's a single static page — no build step, no dependencies, nothing to install.
+No build step, no dependencies, nothing to install.
 
 ```bash
-# just open it
 open index.html
 ```
 
-Or serve it locally:
+Or serve it:
 
 ```bash
 python3 -m http.server 8000
@@ -50,23 +59,27 @@ python3 -m http.server 8000
 
 ## 🌐 Deploy
 
-Any static host works, no configuration needed:
+Any static host, no configuration:
 
-- **Vercel** — import this repo, framework preset "Other", deploy. The game is at `/`.
-- **GitHub Pages** — Settings → Pages → Source: branch `main`, folder `/ (root)`.
+- **Vercel** — import this repo → framework preset "Other" → deploy. The site is at `/`.
+- **GitHub Pages** — Settings → Pages → Source: `main`, folder `/ (root)`.
 
 ## 🗂 Repo layout
 
 ```
-index.html            the game (everything lives in this one file)
-star-garden/          bonus game: "Star Garden", a cosy star-catching detour
+index.html      the site
+style.css       all the styling (pink, gold, glass)
+content.js      ← every line, question and answer (edit me)
+script.js       the interactions: deck, flip cards, hearts, sounds
+game/           the old kiss-catching game, still playable
+star-garden/    bonus: a cosy star-catching game
 ```
 
-**Bonus — `star-garden/`**: a second little game built along the way. Catch falling stars, dodge comets, and grab golden stars for a star-magnet frenzy. Open `star-garden/index.html` to play it.
+`game/` and `star-garden/` are older side-projects, kept around for fun — delete either
+folder and nothing on the main site breaks.
 
 ## 💝 A note
 
-Made by **Adarsh** for **Vanshika**.
-Because some feelings are too big for words, so you build them a game instead.
+Made by **Adarsh** — her **Aduu** — for **Vanshika**.
 
-*I love you more than all the stars in the sky.* 💕
+*I love you more than all the stars in the sky, and I had too much fun making this.* 💞

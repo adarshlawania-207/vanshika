@@ -1,560 +1,177 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>For Vanshika ❤️ A Game Made With Love</title>
-<meta name="theme-color" content="#ff4d7e">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💋</text></svg>" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { height:100%; overflow:hidden; }
-  body {
-    font-family:'Poppins',sans-serif;
-    background: linear-gradient(160deg,#2b0a1e 0%,#4a0e2e 35%,#7a1450 70%,#a81c5e 100%);
-    color:#fff;
-    display:flex; align-items:center; justify-content:center;
-    user-select:none; touch-action:none;
-  }
-
-  /* ---------- floating background hearts ---------- */
-  #bgHearts { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
-  .bg-heart {
-    position:absolute; bottom:-60px; opacity:.35;
-    animation: floatUp linear infinite;
-    filter: drop-shadow(0 0 6px rgba(255,105,160,.6));
-  }
-  @keyframes floatUp {
-    0%   { transform: translateY(0) rotate(0deg) scale(1); opacity:0; }
-    10%  { opacity:.4; }
-    90%  { opacity:.4; }
-    100% { transform: translateY(-110vh) rotate(340deg) scale(1.15); opacity:0; }
-  }
-
-  /* ---------- layout ---------- */
-  #wrap {
-    position:relative; z-index:2;
-    width:min(480px, 96vw);
-    height:min(720px, 96vh);
-    background: rgba(255,255,255,.06);
-    border:1px solid rgba(255,255,255,.18);
-    border-radius:28px;
-    box-shadow: 0 30px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.15);
-    backdrop-filter: blur(14px);
-    overflow:hidden;
-    display:flex; flex-direction:column;
-  }
-
-  /* ---------- HUD ---------- */
-  #hud {
-    display:flex; justify-content:space-between; align-items:center;
-    padding:14px 18px 8px;
-    font-size:14px; font-weight:600;
-  }
-  .hud-box {
-    background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.15);
-    border-radius:14px; padding:6px 12px; min-width:86px; text-align:center;
-  }
-  .hud-box small { display:block; font-size:10px; letter-spacing:1.5px; opacity:.75; font-weight:500; }
-  .hud-box span { font-size:18px; }
-  #combo { color:#ffd166; transition:transform .15s; }
-  #combo.pop { transform:scale(1.35); }
-
-  /* ---------- game canvas ---------- */
-  #gameArea { position:relative; flex:1; margin:6px 12px 12px; border-radius:20px; overflow:hidden;
-    background: linear-gradient(180deg, rgba(255,182,213,.10), rgba(255,77,126,.14));
-    border:1px solid rgba(255,255,255,.12);
-    cursor:none;
-  }
-  canvas { display:block; width:100%; height:100%; }
-
-  /* ---------- screens ---------- */
-  .screen {
-    position:absolute; inset:0; z-index:10;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    text-align:center; padding:28px 24px;
-    background: radial-gradient(ellipse at center, rgba(60,10,40,.88), rgba(25,3,18,.96));
-    transition: opacity .5s ease, visibility .5s;
-  }
-  .screen.hidden { opacity:0; visibility:hidden; pointer-events:none; }
-  .screen h1 {
-    font-family:'Playfair Display',serif; font-weight:900;
-    font-size:clamp(30px,7vw,44px); line-height:1.15;
-    background:linear-gradient(90deg,#ffb3d1,#ff4d7e,#ffd166);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    margin-bottom:10px;
-  }
-  .screen h2 { font-family:'Playfair Display',serif; font-size:clamp(24px,6vw,34px); margin-bottom:12px; }
-  .screen p { font-size:15px; line-height:1.65; opacity:.92; max-width:340px; margin-bottom:14px; font-weight:300; }
-  .screen p b { color:#ffb3d1; font-weight:600; }
-  .big-emoji { font-size:64px; margin-bottom:14px; animation:beat 1.2s ease-in-out infinite; filter:drop-shadow(0 6px 18px rgba(255,77,126,.7)); }
-  @keyframes beat { 0%,100%{transform:scale(1)} 25%{transform:scale(1.12)} 45%{transform:scale(.96)} 60%{transform:scale(1.08)} }
-  .rules { font-size:13.5px; line-height:2; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
-    border-radius:16px; padding:12px 20px; margin-bottom:20px; }
-  .btn {
-    font-family:'Poppins',sans-serif; font-weight:700; font-size:17px;
-    color:#fff; border:none; cursor:pointer;
-    padding:15px 42px; border-radius:999px;
-    background:linear-gradient(90deg,#ff4d7e,#ff7aa5);
-    box-shadow:0 10px 30px rgba(255,77,126,.55), inset 0 1px 0 rgba(255,255,255,.4);
-    transition:transform .15s, box-shadow .15s;
-    animation:btnGlow 2s ease-in-out infinite;
-  }
-  .btn:hover { transform:translateY(-3px) scale(1.04); }
-  .btn:active { transform:scale(.96); }
-  @keyframes btnGlow { 0%,100%{box-shadow:0 10px 30px rgba(255,77,126,.5)} 50%{box-shadow:0 10px 45px rgba(255,77,126,.9)} }
-
-  /* love letter */
-  .letter {
-    background:linear-gradient(180deg,#fff8f0,#ffeef5);
-    color:#5c2440; border-radius:14px; padding:22px 24px;
-    max-width:350px; text-align:left; font-size:14.5px; line-height:1.75;
-    box-shadow:0 20px 50px rgba(0,0,0,.45);
-    transform:rotate(-1.2deg);
-    margin-bottom:20px;
-    font-family:'Playfair Display',serif;
-  }
-  .letter .sign { text-align:right; font-style:italic; margin-top:10px; color:#c2185b; font-weight:700; }
-  .letter .stamp { float:right; font-size:30px; margin-left:10px; }
-
-  /* kiss burst text */
-  .burst {
-    position:absolute; font-size:26px; pointer-events:none; z-index:5;
-    animation: burstUp .9s ease-out forwards; font-weight:700;
-    text-shadow:0 2px 10px rgba(0,0,0,.5);
-  }
-  @keyframes burstUp {
-    0% { transform:translateY(0) scale(.6); opacity:0; }
-    20% { opacity:1; transform:translateY(-14px) scale(1.25); }
-    100% { transform:translateY(-70px) scale(1); opacity:0; }
-  }
-
-  /* confetti hearts */
-  .confetti { position:absolute; top:-40px; pointer-events:none; z-index:20;
-    animation: fall linear forwards; }
-  @keyframes fall {
-    to { transform: translateY(110vh) rotate(720deg); }
-  }
-
-  .hint { font-size:11px; opacity:.55; margin-top:14px; letter-spacing:.5px; }
-  #levelToast {
-    position:absolute; top:38%; left:50%; transform:translate(-50%,-50%) scale(.8);
-    font-family:'Playfair Display',serif; font-size:34px; font-weight:900; color:#ffd166;
-    text-shadow:0 4px 24px rgba(0,0,0,.6); opacity:0; pointer-events:none; z-index:8;
-    transition:all .35s ease; white-space:nowrap;
-  }
-  #levelToast.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
-</style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Aduu & Vanshika 💌 — lines, questions & a boy who can't stop smiling</title>
+<meta name="theme-color" content="#2b0a1e" />
+<meta name="description" content="A little corner of the internet made for Vanshika — curious questions, the best flirty lines, and Aduu waving at you." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-<div id="bgHearts"></div>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
 
-<div id="wrap">
-  <!-- HUD -->
-  <div id="hud">
-    <div class="hud-box"><small>KISSES</small><span id="score">0</span></div>
-    <div class="hud-box"><small>COMBO</small><span id="combo">×1</span></div>
-    <div class="hud-box"><small>LIVES</small><span id="lives">❤️❤️❤️</span></div>
-  </div>
+<button class="mute" id="muteBtn" type="button" aria-label="Sound on or off" title="Sound on / off">🔊</button>
 
-  <!-- Game area -->
-  <div id="gameArea">
-    <canvas id="game"></canvas>
-    <div id="levelToast"></div>
+<main>
 
-    <!-- START SCREEN -->
-    <div class="screen" id="startScreen">
-      <div class="big-emoji">💋</div>
-      <h1>For My Dearest<br>Vanshika ❤️</h1>
-      <p>I made this little game just for you, my love. Catch all the kisses falling from my heart — because every single one of them belongs to you! 🥰</p>
-      <div class="rules">
-        💋 Catch the <b>kisses</b> &amp; hearts<br>
-        💔 Avoid the <b>broken hearts</b><br>
-        ❤️ Don't let kisses fall — you have 3 lives!
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <p class="eyebrow">for vanshika · from aduu</p>
+    <h1>Hi <span class="name">Vanshika</span> <span class="beat">💗</span></h1>
+    <p class="lede">
+      I couldn't fit everything I feel into a message, so I built you a tiny corner of the
+      internet instead — some curious questions, a few shamelessly flirty lines, and me.
+      Waving. Badly. At you.
+    </p>
+
+    <div class="stage">
+      <div class="bubble" id="bubble" aria-live="polite">Tum aa gayi, ab site complete lag rahi hai 💕</div>
+
+      <div class="aduu" id="aduu" role="button" tabindex="0" aria-label="Tap Aduu to hear a line">
+        <svg class="aduu-svg" viewBox="0 0 220 262" aria-hidden="true">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="rgba(255,110,165,.55)" />
+              <stop offset="1" stop-color="rgba(255,110,165,0)" />
+            </radialGradient>
+            <linearGradient id="shirt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ff85ae" />
+              <stop offset="1" stop-color="#e03b71" />
+            </linearGradient>
+            <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3a2230" />
+              <stop offset="1" stop-color="#1d1118" />
+            </linearGradient>
+          </defs>
+
+          <circle cx="110" cy="130" r="112" fill="url(#glow)" />
+
+          <g class="aduu-body">
+            <!-- left arm (behind the body) -->
+            <path d="M64 202 C50 212 44 228 44 244" stroke="#fbd4ad" stroke-width="16" stroke-linecap="round" fill="none" />
+            <circle cx="44" cy="248" r="10" fill="#fbd4ad" />
+
+            <!-- right arm (waving, behind the body) -->
+            <g class="arm">
+              <path d="M156 200 C172 192 182 175 185 158" stroke="#fbd4ad" stroke-width="16" stroke-linecap="round" fill="none" />
+              <circle cx="186" cy="150" r="11" fill="#fbd4ad" />
+            </g>
+
+            <!-- body / shirt -->
+            <path d="M52 250 C52 208 76 182 110 182 C144 182 168 208 168 250 Z" fill="url(#shirt)" />
+            <!-- collar -->
+            <path d="M94 184 C100 194 105 198 110 198 C115 198 120 194 126 184 C120 181 115 180 110 180 C105 180 100 181 94 184 Z" fill="#fff" opacity=".92" />
+            <!-- neck -->
+            <rect x="97" y="150" width="26" height="36" rx="13" fill="#e9ad82" />
+            <!-- ears -->
+            <circle cx="52" cy="118" r="10" fill="#f2c09a" />
+            <circle cx="168" cy="118" r="10" fill="#f2c09a" />
+            <!-- head -->
+            <circle cx="110" cy="112" r="58" fill="#fbd4ad" />
+            <!-- hair: rounded top with a soft side-swept fringe, forehead left visible -->
+            <path d="M52 112 C52 74 78 50 110 50 C142 50 168 74 168 112 C168 112 162 96 153 92 C147 82 137 76 127 81 C119 85 111 88 103 85 C93 82 85 78 77 84 C69 90 59 102 55 112 Z" fill="url(#hair)" />
+            <path d="M70 78 C80 62 94 54 110 54 C126 54 140 62 150 76 C136 66 124 62 110 62 C96 62 82 68 70 78 Z" fill="#5a3a4c" opacity=".45" />
+
+            <!-- brows -->
+            <path d="M79 97 C85 92 95 92 100 96" stroke="#2c1a24" stroke-width="3.6" stroke-linecap="round" fill="none" />
+            <path d="M120 96 C125 92 135 92 141 97" stroke="#2c1a24" stroke-width="3.6" stroke-linecap="round" fill="none" />
+
+            <!-- eyes -->
+            <g class="eye"><ellipse cx="89" cy="116" rx="7" ry="9" fill="#2c1a24" /><circle cx="91.5" cy="112.5" r="2.4" fill="#fff" /></g>
+            <g class="eye"><ellipse cx="131" cy="116" rx="7" ry="9" fill="#2c1a24" /><circle cx="133.5" cy="112.5" r="2.4" fill="#fff" /></g>
+
+            <!-- blush -->
+            <ellipse class="blush" cx="74" cy="133" rx="11" ry="7" fill="#ff7d9e" opacity=".45" />
+            <ellipse class="blush" cx="146" cy="133" rx="11" ry="7" fill="#ff7d9e" opacity=".45" />
+
+            <!-- smile -->
+            <path class="smile" d="M99 135 C103 142 107 145 110 145 C113 145 117 142 121 135" stroke="#a34a5c" stroke-width="4" stroke-linecap="round" fill="none" />
+
+            <!-- little heart floating by his waving hand -->
+            <g class="hand-heart">
+              <path d="M0 6 C-11 0 -7 -9 0 -4 C7 -9 11 0 0 6 Z" transform="translate(196 122) scale(1.15)" fill="#ff7d9e" opacity=".95" />
+            </g>
+          </g>
+        </svg>
+        <span class="tap-hint">tap me 💋</span>
       </div>
-      <button class="btn" id="startBtn">Start Catching Kisses 💕</button>
-      <div class="hint">Move with mouse, finger, or ← → arrow keys</div>
     </div>
 
-    <!-- WIN SCREEN -->
-    <div class="screen hidden" id="winScreen">
-      <div class="big-emoji">🥰</div>
-      <h2>You Caught My Heart!</h2>
-      <p id="winStats"></p>
-      <div class="letter">
-        <span class="stamp">💌</span>
-        <b>My Dearest Vanshika,</b><br>
-        You just caught <b id="letterKisses">0</b> kisses — but honestly, I could send you a million and it still wouldn't be enough. You are my favourite hello, my hardest goodbye, and the reason my heart beats a little faster every day.<br>
-        I love you more than all the stars in the sky. 💋❤️
-        <div class="sign">— Forever yours 💕</div>
+    <nav class="jump" aria-label="Sections">
+      <a href="#best">⭐ Best of Aduu</a>
+      <a href="#lines">💘 Pickup lines</a>
+      <a href="#questions">🤔 Curious questions</a>
+    </nav>
+  </section>
+
+  <!-- ============ BEST OF ADUU ============ -->
+  <section id="best" class="section">
+    <header class="section-head">
+      <h2><span class="star">⭐</span> Best of Aduu</h2>
+      <p class="section-sub">The six I'd say out loud, looking straight at you. The rest are just for scrolling.</p>
+    </header>
+    <div class="best-grid" id="bestGrid"></div>
+  </section>
+
+  <!-- ============ PICKUP LINE DECK ============ -->
+  <section id="lines" class="section">
+    <header class="section-head">
+      <h2>💘 Pickup lines</h2>
+      <p class="section-sub">One at a time, like a proper flirt. Tap the card for the next one — or swipe it.</p>
+    </header>
+
+    <div class="deck">
+      <article class="card" id="lineCard" tabindex="0" aria-live="polite">
+        <div class="ribbon" id="lineRibbon" hidden>⭐ Aduu's best</div>
+        <p class="quote" id="lineText">…</p>
+        <div class="card-foot">
+          <span class="counter" id="lineCounter">1 / 1</span>
+          <span class="kiss">💋</span>
+        </div>
+      </article>
+
+      <div class="deck-controls">
+        <button class="btn ghost" id="prevBtn" type="button" aria-label="Previous line">←</button>
+        <button class="btn primary" id="nextBtn" type="button">Next line 💘</button>
+        <button class="btn ghost" id="shuffleBtn" type="button" aria-label="Shuffle lines">🔀</button>
       </div>
-      <button class="btn" id="againBtn">Play Again 💖</button>
+      <p class="deck-hint">tip: use ← → keys, or swipe the card on your phone</p>
     </div>
+  </section>
 
-    <!-- LOSE SCREEN -->
-    <div class="screen hidden" id="loseScreen">
-      <div class="big-emoji">🥺</div>
-      <h2>Oops, My Love!</h2>
-      <p id="loseStats"></p>
-      <p>Don't worry, beautiful — my heart is patient. Try again and catch every kiss I send you! 💋</p>
-      <button class="btn" id="retryBtn">Try Again 💕</button>
+  <!-- ============ CURIOUS QUESTIONS ============ -->
+  <section id="questions" class="section">
+    <header class="section-head">
+      <h2>🤔 Curious questions</h2>
+      <p class="section-sub">Ten things you've never asked me. Tap a card and my honest answer is on the back.</p>
+    </header>
+    <div class="q-grid" id="qGrid"></div>
+  </section>
+
+  <!-- ============ KISSES ============ -->
+  <section class="section kiss-section">
+    <div class="kiss-box">
+      <h2>One more thing 💋</h2>
+      <p class="section-sub" id="kissLine">Every tap is one kiss from your Aduu. Collect as many as you want.</p>
+      <button class="btn kiss-btn" id="kissBtn" type="button">Send me a kiss 💋</button>
+      <p class="kiss-count" id="kissCount">0 kisses so far</p>
     </div>
-  </div>
-</div>
+  </section>
 
-<script>
-(() => {
-  "use strict";
+  <footer class="footer">
+    <p>Made with entirely too much love, by <strong>Aduu</strong> — for <strong>Vanshika</strong>.</p>
+    <p class="footer-small">Koi game nahi, koi score nahi. Bas tum aur main. 💞</p>
+  </footer>
 
-  /* ---------- background hearts ---------- */
-  const bg = document.getElementById('bgHearts');
-  const bgEmojis = ['❤️','💖','💗','💕','💓','💞','💋','✨'];
-  for (let i = 0; i < 22; i++) {
-    const h = document.createElement('div');
-    h.className = 'bg-heart';
-    h.textContent = bgEmojis[Math.floor(Math.random() * bgEmojis.length)];
-    h.style.left = Math.random() * 100 + 'vw';
-    h.style.fontSize = (14 + Math.random() * 26) + 'px';
-    h.style.animationDuration = (9 + Math.random() * 12) + 's';
-    h.style.animationDelay = (-Math.random() * 14) + 's';
-    bg.appendChild(h);
-  }
+</main>
 
-  /* ---------- audio (tiny synth pops) ---------- */
-  let audioCtx = null;
-  function beep(freq, dur = 0.12, type = 'sine', vol = 0.15) {
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = type; o.frequency.value = freq;
-      g.gain.setValueAtTime(vol, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      o.connect(g).connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + dur);
-    } catch(e) {}
-  }
-  const sndKiss  = () => { beep(880, .1, 'sine', .18); setTimeout(() => beep(1320, .14, 'sine', .15), 60); };
-  const sndHeart = () => { beep(660, .09, 'triangle', .15); setTimeout(() => beep(990, .12, 'triangle', .12), 50); };
-  const sndBad   = () => { beep(220, .25, 'sawtooth', .12); };
-  const sndWin   = () => [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.16), i*110));
-  const sndLose  = () => [392,330,262].forEach((f,i)=>setTimeout(()=>beep(f,.3,'triangle',.14), i*160));
-
-  /* ---------- canvas setup ---------- */
-  const area = document.getElementById('gameArea');
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
-  let W = 0, H = 0;
-
-  function resize() {
-    const r = area.getBoundingClientRect();
-    W = r.width; H = r.height;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = W * dpr; canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  /* ---------- game state ---------- */
-  const WIN_SCORE = 25;
-  let state = 'start';           // start | playing | won | lost
-  let score = 0, combo = 1, comboCount = 0, lives = 3;
-  let items = [], particles = [], spawnTimer = 0, elapsed = 0, lastTs = 0;
-  let level = 1, levelTimer = 0;
-
-  const basket = { x: 0, w: 84, h: 52, targetX: null, speed: 620 };
-
-  /* ---------- input ---------- */
-  function pointerX(e) {
-    const r = area.getBoundingClientRect();
-    const cx = (e.touches ? e.touches[0].clientX : e.clientX);
-    return cx - r.left;
-  }
-  area.addEventListener('mousemove', e => { basket.targetX = pointerX(e); });
-  area.addEventListener('touchmove', e => { e.preventDefault(); basket.targetX = pointerX(e); }, { passive:false });
-  area.addEventListener('touchstart', e => { basket.targetX = pointerX(e); }, { passive:true });
-
-  const keys = {};
-  window.addEventListener('keydown', e => { keys[e.key] = true; });
-  window.addEventListener('keyup',   e => { keys[e.key] = false; });
-
-  /* ---------- spawning ---------- */
-  function spawnItem() {
-    const roll = Math.random();
-    let type, emoji, size;
-    if (roll < 0.55)      { type = 'kiss';  emoji = '💋'; size = 34; }
-    else if (roll < 0.85) { type = 'heart'; emoji = ['❤️','💖','💗'][Math.floor(Math.random()*3)]; size = 30; }
-    else                  { type = 'bad';   emoji = '💔'; size = 32; }
-
-    const baseSpeed = 130 + level * 28 + Math.random() * 60;
-    items.push({
-      x: 24 + Math.random() * (W - 48),
-      y: -40,
-      vy: baseSpeed,
-      vx: (Math.random() - .5) * 40,
-      emoji, type, size,
-      rot: 0, rotV: (Math.random() - .5) * 2,
-      wobble: Math.random() * Math.PI * 2
-    });
-  }
-
-  /* ---------- effects ---------- */
-  function burst(x, y, text, color) {
-    const el = document.createElement('div');
-    el.className = 'burst';
-    el.textContent = text;
-    el.style.left = (x - 20) + 'px';
-    el.style.top = (y - 30) + 'px';
-    el.style.color = color || '#ffb3d1';
-    area.appendChild(el);
-    setTimeout(() => el.remove(), 900);
-  }
-
-  function sparkle(x, y, color) {
-    for (let i = 0; i < 10; i++) {
-      particles.push({
-        x, y,
-        vx: (Math.random() - .5) * 260,
-        vy: -Math.random() * 220 - 40,
-        life: 1, color
-      });
-    }
-  }
-
-  function confettiRain() {
-    const emojis = ['❤️','💖','💗','💕','💋','✨','🎉'];
-    for (let i = 0; i < 60; i++) {
-      const c = document.createElement('div');
-      c.className = 'confetti';
-      c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-      c.style.left = Math.random() * 100 + '%';
-      c.style.fontSize = (16 + Math.random() * 22) + 'px';
-      c.style.animationDuration = (2.5 + Math.random() * 3) + 's';
-      c.style.animationDelay = (Math.random() * 1.5) + 's';
-      area.appendChild(c);
-      setTimeout(() => c.remove(), 7000);
-    }
-  }
-
-  /* ---------- HUD ---------- */
-  const scoreEl = document.getElementById('score');
-  const comboEl = document.getElementById('combo');
-  const livesEl = document.getElementById('lives');
-
-  function updateHUD() {
-    scoreEl.textContent = score;
-    comboEl.textContent = '×' + combo;
-    livesEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
-  }
-
-  function toast(text) {
-    const t = document.getElementById('levelToast');
-    t.textContent = text;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 1600);
-  }
-
-  /* ---------- game flow ---------- */
-  const startScreen = document.getElementById('startScreen');
-  const winScreen   = document.getElementById('winScreen');
-  const loseScreen  = document.getElementById('loseScreen');
-
-  function resetGame() {
-    score = 0; combo = 1; comboCount = 0; lives = 3;
-    items = []; particles = []; spawnTimer = 0; elapsed = 0; level = 1; levelTimer = 0;
-    basket.x = W / 2 - basket.w / 2; basket.targetX = null;
-    updateHUD();
-  }
-
-  function startGame() {
-    resetGame();
-    state = 'playing';
-    startScreen.classList.add('hidden');
-    winScreen.classList.add('hidden');
-    loseScreen.classList.add('hidden');
-    toast('Catch my kisses, Vanshika! 💋');
-    lastTs = performance.now();
-    requestAnimationFrame(loop);
-  }
-
-  function winGame() {
-    state = 'won';
-    sndWin();
-    confettiRain();
-    document.getElementById('winStats').innerHTML =
-      `You caught <b>${score} kisses</b> in <b>${Math.round(elapsed)} seconds</b>!<br>Best combo: <b>×${combo}</b> 💕`;
-    document.getElementById('letterKisses').textContent = score;
-    winScreen.classList.remove('hidden');
-  }
-
-  function loseGame() {
-    state = 'lost';
-    sndLose();
-    document.getElementById('loseStats').innerHTML =
-      `You caught <b>${score} kisses</b> before the broken hearts got you.`;
-    loseScreen.classList.remove('hidden');
-  }
-
-  document.getElementById('startBtn').addEventListener('click', startGame);
-  document.getElementById('againBtn').addEventListener('click', startGame);
-  document.getElementById('retryBtn').addEventListener('click', startGame);
-
-  /* ---------- main loop ---------- */
-  function loop(ts) {
-    if (state !== 'playing') return;
-    const dt = Math.min((ts - lastTs) / 1000, 0.05);
-    lastTs = ts;
-    elapsed += dt;
-
-    /* levels: speed up every 12 seconds */
-    levelTimer += dt;
-    if (levelTimer >= 12) {
-      levelTimer = 0; level++;
-      toast('Level ' + level + ' — faster! 💨');
-    }
-
-    /* basket movement */
-    if (keys['ArrowLeft'])  basket.targetX = basket.x - basket.speed * dt + basket.w/2;
-    if (keys['ArrowRight']) basket.targetX = basket.x + basket.speed * dt + basket.w/2;
-    if (basket.targetX !== null) {
-      const dx = basket.targetX - (basket.x + basket.w / 2);
-      const step = Math.sign(dx) * Math.min(Math.abs(dx), basket.speed * dt * 1.4);
-      basket.x += step;
-    }
-    basket.x = Math.max(4, Math.min(W - basket.w - 4, basket.x));
-
-    /* spawning */
-    spawnTimer -= dt;
-    const spawnInterval = Math.max(0.32, 0.85 - level * 0.06);
-    if (spawnTimer <= 0) { spawnItem(); spawnTimer = spawnInterval * (0.7 + Math.random() * 0.6); }
-
-    /* update items */
-    const basketY = H - basket.h - 10;
-    for (let i = items.length - 1; i >= 0; i--) {
-      const it = items[i];
-      it.y += it.vy * dt;
-      it.x += it.vx * dt + Math.sin(elapsed * 3 + it.wobble) * 30 * dt;
-      it.rot += it.rotV * dt;
-      if (it.x < it.size/2 || it.x > W - it.size/2) it.vx *= -1;
-
-      /* caught? */
-      const inX = it.x > basket.x - 6 && it.x < basket.x + basket.w + 6;
-      const inY = it.y + it.size/2 > basketY && it.y < basketY + basket.h;
-      if (inX && inY) {
-        if (it.type === 'bad') {
-          lives--; combo = 1; comboCount = 0;
-          burst(it.x, basketY, '💔 Ouch!', '#ff8fa3');
-          sparkle(it.x, basketY, '#ff4d6d');
-          sndBad();
-          if (lives <= 0) { items.splice(i, 1); updateHUD(); loseGame(); return; }
-        } else {
-          score += it.type === 'kiss' ? 1 : 2;
-          comboCount++;
-          if (comboCount >= 5) { combo = Math.min(combo + 1, 5); comboCount = 0;
-            comboEl.classList.add('pop'); setTimeout(() => comboEl.classList.remove('pop'), 200); }
-          burst(it.x, basketY, it.type === 'kiss' ? '💋 +1' : '❤️ +2');
-          sparkle(it.x, basketY, it.type === 'kiss' ? '#ffd166' : '#ff8fb5');
-          it.type === 'kiss' ? sndKiss() : sndHeart();
-          if (score >= WIN_SCORE) { items.splice(i, 1); updateHUD(); winGame(); return; }
-        }
-        items.splice(i, 1);
-        updateHUD();
-        continue;
-      }
-
-      /* missed? */
-      if (it.y - it.size/2 > H) {
-        if (it.type !== 'bad') {
-          lives--; combo = 1; comboCount = 0;
-          burst(it.x, H - 60, '🥺 missed!', '#fff');
-          sndBad();
-          if (lives <= 0) { items.splice(i, 1); updateHUD(); loseGame(); return; }
-        }
-        items.splice(i, 1);
-        updateHUD();
-      }
-    }
-
-    /* particles */
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt * 1.6;
-      if (p.life <= 0) particles.splice(i, 1);
-    }
-
-    draw();
-    requestAnimationFrame(loop);
-  }
-
-  /* ---------- drawing ---------- */
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-
-    /* soft glow floor */
-    const g = ctx.createLinearGradient(0, H - 90, 0, H);
-    g.addColorStop(0, 'rgba(255,77,126,0)');
-    g.addColorStop(1, 'rgba(255,77,126,.22)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, H - 90, W, 90);
-
-    /* items */
-    for (const it of items) {
-      ctx.save();
-      ctx.translate(it.x, it.y);
-      ctx.rotate(it.rot);
-      ctx.font = it.size + 'px serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.shadowColor = it.type === 'bad' ? 'rgba(0,0,0,.6)' : 'rgba(255,120,170,.9)';
-      ctx.shadowBlur = 14;
-      ctx.fillText(it.emoji, 0, 0);
-      ctx.restore();
-    }
-
-    /* particles */
-    for (const p of particles) {
-      ctx.globalAlpha = Math.max(0, p.life);
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 3.5 * p.life + 1, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    /* basket — a big heart */
-    const bx = basket.x, by = H - basket.h - 10;
-    ctx.save();
-    ctx.translate(bx + basket.w / 2, by + basket.h / 2);
-    ctx.font = '56px serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.shadowColor = 'rgba(255,77,126,.95)';
-    ctx.shadowBlur = 22;
-    ctx.fillText('🧺', 0, 2);
-    ctx.restore();
-
-    /* little heart above basket */
-    ctx.save();
-    ctx.translate(bx + basket.w / 2, by - 14 + Math.sin(elapsed * 4) * 3);
-    ctx.font = '20px serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('💖', 0, 0);
-    ctx.restore();
-  }
-
-  /* idle animation behind start screen */
-  function idleDraw() {
-    if (state === 'start') {
-      basket.x = W / 2 - basket.w / 2 + Math.sin(performance.now() / 700) * (W / 4);
-      draw();
-      requestAnimationFrame(idleDraw);
-    }
-  }
-  basket.x = W / 2 - basket.w / 2;
-  requestAnimationFrame(idleDraw);
-})();
-</script>
+<script src="content.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
