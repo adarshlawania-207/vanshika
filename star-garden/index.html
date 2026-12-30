@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#070a1c" />
+<title>Star Garden — a game for Vanshika</title>
+<meta name="description" content="A cosy little star-catching game. Catch falling stars, dodge comets, and keep the garden glowing." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⭐</text></svg>" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game" aria-label="Star Garden game canvas"></canvas>
+
+  <header id="hud" aria-live="polite">
+    <div class="hud-col">
+      <div class="scoreline">
+        <span id="score">0</span><span class="unit">pts</span>
+      </div>
+      <div class="chipline">
+        <span id="combo" class="chip combo">x1</span>
+        <span id="level" class="chip level">Level 1</span>
+      </div>
+    </div>
+    <div class="hud-col right">
+      <div class="lives" id="lives"></div>
+      <div class="hud-buttons">
+        <button id="muteBtn" class="icon-btn" type="button" title="Sound on/off" aria-label="Sound on or off">🔊</button>
+        <button id="pauseBtn" class="icon-btn" type="button" title="Pause" aria-label="Pause game">⏸</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Start screen -->
+  <div class="overlay" id="startOverlay">
+    <div class="panel">
+      <div class="logo">⭐</div>
+      <h1>Star Garden</h1>
+      <p class="sub">A cosy little star-catching adventure for <strong>Vanshika</strong></p>
+
+      <ul class="how">
+        <li><span class="ico">⭐</span> Catch the falling stars for points</li>
+        <li><span class="ico">💖</span> Hearts give you an extra life</li>
+        <li><span class="ico">☄️</span> Dodge the comets — they cost a life</li>
+        <li><span class="ico">🌈</span> Golden stars start a star-magnet frenzy</li>
+      </ul>
+
+      <button class="btn primary" id="startBtn" type="button">Play</button>
+      <p class="hint">Move with your finger, the mouse, or the ← → keys<span class="best" id="bestStart"></span></p>
+    </div>
+  </div>
+
+  <!-- Game over -->
+  <div class="overlay hidden" id="overOverlay">
+    <div class="panel">
+      <h2 id="overTitle">The garden went dark</h2>
+      <p class="sub">But every night comes back. Ready for another go?</p>
+      <div class="stats">
+        <div class="stat"><span id="finalScore">0</span><small>points</small></div>
+        <div class="stat"><span id="finalStars">0</span><small>stars</small></div>
+        <div class="stat"><span id="finalBest">0</span><small>best</small></div>
+      </div>
+      <button class="btn primary" id="againBtn" type="button">Play again</button>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div class="overlay hidden" id="pauseOverlay">
+    <div class="panel small">
+      <h2>Paused</h2>
+      <p class="sub">Take your time, the stars will wait.</p>
+      <button class="btn primary" id="resumeBtn" type="button">Resume</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
